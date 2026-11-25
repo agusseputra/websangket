@@ -6,6 +6,8 @@ import { pasangBasemap } from '../../lib/basemap';
 
 const ZOOM_AWAL = 16;
 const ZOOM_TITIK = 18;
+// Saat memilih perumahan, peta menampilkan satu lingkungan beserta jalannya.
+const ZOOM_PERUMAHAN = 16;
 
 const SVG_PERBESAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const SVG_PERKECIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
@@ -18,7 +20,7 @@ const IKON_PIN = L.divIcon({
     iconAnchor: [16, 43],
 });
 
-export default function PetaLokasi({ titik, onPilih, tinggi = 'h-80 md:h-[28rem]' }) {
+export default function PetaLokasi({ titik, onPilih, pusat = null, tinggi = 'h-80 md:h-[28rem]' }) {
     const wadahRef = useRef(null);
     const petaRef = useRef(null);
     const penandaRef = useRef(null);
@@ -89,6 +91,16 @@ export default function PetaLokasi({ titik, onPilih, tinggi = 'h-80 md:h-[28rem]
             document.documentElement.style.overflow = '';
         };
     }, [layarPenuh]);
+
+    // Peta digeser ke pusat yang diminta (misalnya titik perumahan yang dipilih) tanpa memindahkan pin.
+    // Efek ini sengaja sebelum efek titik, agar saat halaman dibuka titik krama yang sudah ada tetap diutamakan.
+    useEffect(() => {
+        const peta = petaRef.current;
+
+        if (!peta || !pusat) return;
+
+        peta.setView([Number(pusat.latitude), Number(pusat.longitude)], ZOOM_PERUMAHAN, { animate: false });
+    }, [pusat]);
 
     useEffect(() => {
         const peta = petaRef.current;

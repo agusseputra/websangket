@@ -29,7 +29,7 @@ export const MENU = [
         grup: 'Pengaturan',
         item: [
             { ke: '/pengguna', label: 'Pengguna', ikon: UserCog, peran: ['admin'] },
-            { ke: '/uji-printer', label: 'Setting printer', ikon: Printer, peran: ['admin'] },
+            { ke: '/uji-printer', label: 'Setting printer', ikon: Printer, peran: ['admin', 'petugas'] },
         ],
     },
 ];

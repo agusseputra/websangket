@@ -139,7 +139,7 @@ class ValidasiApiTest extends TestCase
                 ->assertJsonPath('meta.current_page', 2);
         }
 
-        $this->getJson('/api/tunggakan?page=2')->assertJsonPath('total', 10200000);
+        $this->getJson('/api/tunggakan?page=2')->assertJsonPath('total', 10200000)->assertJsonPath('meta.from', 51);
         $this->getJson('/api/krama?q=Krama 05&page=1')->assertJsonPath('meta.total', 2);
     }
 

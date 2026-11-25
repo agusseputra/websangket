@@ -1,29 +1,16 @@
-function Baris({ kiri, kanan, tebal = false }) {
-    return (
-        <p className={`flex justify-between gap-2 ${tebal ? 'font-bold' : ''}`}>
-            <span>{kiri}</span>
-            <span>{kanan}</span>
-        </p>
-    );
-}
+import { susunStruk } from '../../lib/escpos';
 
-function Pemisah() {
-    return <hr className="my-2 border-dashed border-garis" />;
-}
-
+/**
+ * Pratinjau struk 58 mm. Barisnya sama dengan yang dikirim ke printer, ditampilkan seperti kertas thermal.
+ */
 export default function StrukPreview({ struk }) {
     return (
-        <div className="w-full max-w-xs rounded border border-garis bg-panel p-4 font-mono text-xs">
-            <p className="text-center font-bold">{struk.judul}</p>
-            <p className="text-center">{struk.subjudul}</p>
-            <Pemisah />
-            {struk.baris.map(([kiri, kanan]) => <Baris key={kiri} kiri={kiri} kanan={kanan} />)}
-            <Pemisah />
-            {struk.rincian.map(([kiri, kanan]) => <Baris key={kiri} kiri={kiri} kanan={kanan} />)}
-            <Pemisah />
-            <Baris kiri={struk.total[0]} kanan={struk.total[1]} tebal />
-            {(struk.catatan ?? []).map(([kiri, kanan]) => <Baris key={kiri} kiri={kiri} kanan={kanan} />)}
-            <p className="mt-3 text-center">{struk.penutup}</p>
+        <div className="struk-kertas w-fit max-w-full overflow-x-auto rounded bg-white px-3 py-4 text-black shadow-sm ring-1 ring-garis">
+            <div className="font-mono text-[11px] leading-[1.45] whitespace-pre" aria-label="Pratinjau struk">
+                {susunStruk(struk).map(({ teks, tebal }, indeks) => (
+                    <div key={indeks} className={tebal ? 'font-bold' : undefined}>{teks || ' '}</div>
+                ))}
+            </div>
         </div>
     );
 }

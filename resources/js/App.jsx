@@ -48,7 +48,6 @@ export default function App() {
                         <Route path="/peta" element={<PetaPage />} />
                         <Route path="/laporan" element={<LaporanPage />} />
                         <Route path="/pengguna" element={<PenggunaPage />} />
-                        <Route path="/uji-printer" element={<UjiPrinter />} />
                         <Route path="/berita" element={<BeritaListPage />} />
                         <Route path="/berita/baru" element={<Suspense fallback={<p className="text-redup">Memuat editor...</p>}><BeritaFormPage /></Suspense>} />
                         <Route path="/berita/:id/ubah" element={<Suspense fallback={<p className="text-redup">Memuat editor...</p>}><BeritaFormPage /></Suspense>} />
@@ -63,6 +62,7 @@ export default function App() {
                     <Route path="/krama/:id/bayar" element={<BayarPage />} />
                     <Route path="/tunggakan" element={<TunggakanPage />} />
                     <Route path="/tagihan" element={<TagihanPage />} />
+                    <Route path="/uji-printer" element={<UjiPrinter />} />
                 </Route>
             </Route>
             <Route path="*" element={<Navigate to={user ? berandaUntuk(user) : '/login'} replace />} />

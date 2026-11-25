@@ -12,6 +12,10 @@ import api from '../lib/api';
 import { rupiah } from '../lib/format';
 import { pesanGalat } from '../lib/galat';
 
+function alamat(krama) {
+    return [krama.perumahan, krama.nomor_rumah].filter(Boolean).join(' · ') || 'Belum diisi';
+}
+
 export default function TunggakanPage() {
     const [cari, setCari] = useState('');
     const [params] = useSearchParams();
@@ -46,6 +50,8 @@ export default function TunggakanPage() {
         };
     }, [cariTertunda, jenis, tahun, halaman]);
 
+    const labelTotal = `Total tunggakan${data?.meta.last_page > 1 ? ` (${data.meta.total} krama)` : ''}`;
+
     return (
         <>
             <PageHeader judul="Tunggakan" deskripsi={data ? `Total tunggakan ${rupiah(data.total)}` : 'Krama yang masih punya kewajiban.'} />
@@ -58,21 +64,43 @@ export default function TunggakanPage() {
             {data && data.data.length === 0 && <p className="rounded border border-garis bg-panel p-6 text-center text-redup">Tidak ada tunggakan.</p>}
             {data && data.data.length > 0 && (
                 <>
-                    <ul className="divide-y divide-garis rounded border border-garis bg-panel">
-                        {data.data.map((krama) => (
-                            <li key={krama.id}>
-                                <Link to={`/krama/${krama.id}/bayar`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-kertas">
-                                    <span className="min-w-0">
-                                        <span className="block font-medium break-words">{krama.nama}</span>
-                                        <span className="block text-sm text-redup">
-                                            {[krama.perumahan, krama.nomor_rumah].filter(Boolean).join(' · ') || 'Perumahan belum diisi'}
-                                        </span>
-                                    </span>
-                                    <span className="font-semibold tabular-nums">{rupiah(krama.tunggakan)}</span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="overflow-x-auto rounded border border-garis bg-panel">
+                        <table className="w-full text-sm">
+                            <caption className="sr-only">Daftar krama yang masih punya tunggakan</caption>
+                            <thead className="border-b border-garis bg-kertas text-left text-xs font-semibold tracking-wide text-redup uppercase">
+                                <tr>
+                                    <th scope="col" className="w-10 px-3 py-2 text-right">No</th>
+                                    <th scope="col" className="px-3 py-2">Nama</th>
+                                    <th scope="col" className="hidden px-3 py-2 sm:table-cell">Alamat</th>
+                                    <th scope="col" className="px-3 py-2 text-right">Tunggakan</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-garis">
+                                {data.data.map((krama, indeks) => (
+                                    <tr key={krama.id} className="hover:bg-kertas">
+                                        <td className="px-3 py-2 text-right text-redup tabular-nums">{(data.meta.from ?? 1) + indeks}</td>
+                                        <td className="px-3 py-2">
+                                            <Link to={`/krama/${krama.id}/bayar`} className="font-medium break-words text-utama hover:underline" title="Buka pembayaran">
+                                                {krama.nama}
+                                            </Link>
+                                            {/* Di layar sempit kolom alamat disembunyikan, jadi alamat tampil di bawah nama. */}
+                                            <span className="block text-xs text-redup sm:hidden">{alamat(krama)}</span>
+                                        </td>
+                                        <td className="hidden px-3 py-2 text-redup sm:table-cell">{alamat(krama)}</td>
+                                        <td className="px-3 py-2 text-right font-semibold whitespace-nowrap tabular-nums">{rupiah(krama.tunggakan)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                            <tfoot className="border-t-2 border-garis font-semibold">
+                                <tr>
+                                    {/* Jumlah kolom berbeda karena kolom alamat disembunyikan di layar sempit. */}
+                                    <td colSpan={2} className="px-3 py-2 text-right sm:hidden">{labelTotal}</td>
+                                    <td colSpan={3} className="hidden px-3 py-2 text-right sm:table-cell">{labelTotal}</td>
+                                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{rupiah(data.total)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                     <Pagination meta={data.meta} onPindah={setHalaman} />
                 </>
             )}

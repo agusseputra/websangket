@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../../lib/api';
 import { galatKolom, pesanGalat } from '../../lib/galat';
 import Alert from '../ui/Alert';
@@ -7,13 +7,34 @@ import SelectField from '../ui/SelectField';
 import TextField from '../ui/TextField';
 import PilihTitik from './PilihTitik';
 
+function titikPerumahan(perumahan, id) {
+    const pilihan = perumahan.find((satu) => String(satu.id) === String(id));
+
+    return pilihan?.latitude != null && pilihan?.longitude != null ? { latitude: pilihan.latitude, longitude: pilihan.longitude } : null;
+}
+
 export default function LokasiForm({ krama, perumahan, labelSimpan = 'Simpan lokasi', onTersimpan }) {
     const [titik, setTitik] = useState(krama.latitude ? { latitude: krama.latitude, longitude: krama.longitude } : null);
     const [perumahanId, setPerumahanId] = useState(krama.perumahan_id ?? '');
+    const [pusatPeta, setPusatPeta] = useState(null);
+    const [tanpaTitikPerumahan, setTanpaTitikPerumahan] = useState(false);
     const [nomorRumah, setNomorRumah] = useState(krama.nomor_rumah ?? '');
     const [galat, setGalat] = useState({});
     const [galatUmum, setGalatUmum] = useState('');
     const [menyimpan, setMenyimpan] = useState(false);
+
+    // Daftar perumahan dimuat terpisah; saat siap, peta krama yang belum ditandai langsung diarahkan ke perumahannya.
+    useEffect(() => {
+        if (!krama.latitude && krama.perumahan_id) setPusatPeta(titikPerumahan(perumahan, krama.perumahan_id));
+    }, [perumahan, krama.latitude, krama.perumahan_id]);
+
+    function pilihPerumahan(id) {
+        const pusat = titikPerumahan(perumahan, id);
+
+        setPerumahanId(id);
+        setTanpaTitikPerumahan(Boolean(id) && !pusat);
+        if (pusat) setPusatPeta({ ...pusat });
+    }
 
     async function simpan(event) {
         event.preventDefault();
@@ -49,8 +70,6 @@ export default function LokasiForm({ krama, perumahan, labelSimpan = 'Simpan lok
         <form onSubmit={simpan} className="grid gap-4">
             {galatUmum && <Alert nada="gagal" role="alert">{galatUmum}</Alert>}
 
-            <PilihTitik titik={titik} onUbah={setTitik} galat={galat.latitude} petunjuk="Gunakan GPS saat berada di rumah krama, atau ketuk titik rumahnya di peta." />
-
             <div className="grid gap-4 md:grid-cols-2">
                 <SelectField
                     id="lokasi-perumahan"
@@ -58,12 +77,21 @@ export default function LokasiForm({ krama, perumahan, labelSimpan = 'Simpan lok
                     kosong="Pilih perumahan"
                     required
                     value={perumahanId}
-                    onChange={(e) => setPerumahanId(e.target.value)}
+                    onChange={(e) => pilihPerumahan(e.target.value)}
                     galat={galat.perumahan_id}
+                    bantuan={tanpaTitikPerumahan ? 'Perumahan ini belum punya titik di peta, jadi peta tidak digeser. Titiknya bisa diisi admin di menu Perumahan.' : undefined}
                     pilihan={perumahan.map(({ id, nama }) => ({ nilai: id, label: nama }))}
                 />
                 <TextField id="lokasi-nomor" label="Nomor rumah (opsional)" value={nomorRumah} onChange={(e) => setNomorRumah(e.target.value)} galat={galat.nomor_rumah} />
             </div>
+
+            <PilihTitik
+                titik={titik}
+                onUbah={setTitik}
+                pusat={pusatPeta}
+                galat={galat.latitude}
+                petunjuk="Peta menuju perumahan yang dipilih. Ketuk rumah krama di peta, atau gunakan GPS saat berada di rumahnya."
+            />
 
             <div className="flex justify-end">
                 <Button type="submit" disabled={menyimpan}>{menyimpan ? 'Menyimpan...' : labelSimpan}</Button>

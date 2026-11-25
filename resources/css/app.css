@@ -269,6 +269,17 @@ body {
         border-color: #000000 !important;
         color: #000000 !important;
     }
+
+    /* Area cetak kertas 58 mm sekitar 48 mm; 32 karakter font monospace pas pada ukuran 2,5 mm. */
+    .area-cetak .struk-kertas {
+        padding: 2mm 1mm;
+        box-shadow: none;
+        border-radius: 0;
+
+        & > div {
+            font-size: 2.5mm;
+        }
+    }
 }
 
 /* Teks editor berita (Quill) mengikuti token warna aplikasi, termasuk mode gelap. */

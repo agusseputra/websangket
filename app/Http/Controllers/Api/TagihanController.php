@@ -218,6 +218,7 @@ class TagihanController extends Controller
             'meta' => [
                 'current_page' => $halaman->currentPage(),
                 'last_page' => $halaman->lastPage(),
+                'from' => $halaman->firstItem(),
                 'total' => $halaman->total(),
             ],
         ]);
